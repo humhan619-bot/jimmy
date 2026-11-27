@@ -1,0 +1,27 @@
+﻿name: Jimmy
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Video idea"
+        required: true
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
+      - name: Run Jimmy
+        shell: pwsh
+        env:
+          PROMPT: ${{ github.event.inputs.prompt }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: ./jimmy.ps1
