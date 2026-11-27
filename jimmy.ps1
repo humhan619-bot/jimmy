@@ -12,7 +12,7 @@ function Run($exe, $argList) {
 # 1. Plan the video with Groq
 $instruction = 'You are a professional video director. Return ONLY JSON like {"title":"...","scenes":[{"search":"2-3 word stock footage query","narration":"1-2 engaging sentences"}]} with exactly 6 scenes for this video idea: '
 $body = @{
-    model = 'llama-3.3-70b-versatile'
+    model = 'openai/gpt-oss-120b'
     messages = @(@{ role = 'user'; content = $instruction + $prompt })
     response_format = @{ type = 'json_object' }
 } | ConvertTo-Json -Depth 10
@@ -53,3 +53,4 @@ Run 'ffmpeg' @('-y','-f','concat','-safe','0','-i','list.txt','-c','copy','final
 $tag = 'jimmy-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 Run 'gh' @('release','create',$tag,'final.mp4','--repo',$env:GITHUB_REPOSITORY,'--title',$plan.title,'--notes',$prompt)
 Write-Host "DONE: https://github.com/$($env:GITHUB_REPOSITORY)/releases/tag/$tag"
+
