@@ -10,7 +10,7 @@ function Run($exe, $argList) {
 }
 
 # 1. Plan the video with Groq
-$instruction = 'You are a professional video director. Return ONLY JSON like {"title":"...","scenes":[{"search":"2-3 word stock footage query","narration":"1-2 engaging sentences"}]} with exactly 6 scenes for this video idea: '
+$instruction = 'You are a professional video director. Return ONLY JSON like {"title":"...","scenes":[{"search":"2-3 word stock footage query","narration":"1-2 engaging sentences"}]} with exactly 8 scenes for this video idea: '
 $body = @{
     model = 'openai/gpt-oss-120b'
     messages = @(@{ role = 'user'; content = $instruction + $prompt })
@@ -37,7 +37,7 @@ foreach ($scene in $plan.scenes) {
     if (-not $pick) { Write-Host "No usable file for scene $i, skipping"; continue }
     Invoke-WebRequest -Uri $pick.url -OutFile "clip$i.mp4"
 
-    Run 'python3' @('-m','edge_tts','--voice','en-US-GuyNeural','--text',$scene.narration,'--write-media',"voice$i.mp3")
+    Run 'python3' @('-m','edge_tts','--voice','en-GB-RyanNeural','--rate=-10%','--text',$scene.narration,'--write-media',"voice$i.mp3")
     $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 "voice$i.mp3") + 0.5
 
     Run 'ffmpeg' @('-y','-stream_loop','-1','-i',"clip$i.mp4",'-i',"voice$i.mp3",'-t',"$dur",
@@ -53,4 +53,5 @@ Run 'ffmpeg' @('-y','-f','concat','-safe','0','-i','list.txt','-c','copy','final
 $tag = 'jimmy-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 Run 'gh' @('release','create',$tag,'final.mp4','--repo',$env:GITHUB_REPOSITORY,'--title',$plan.title,'--notes',$prompt)
 Write-Host "DONE: https://github.com/$($env:GITHUB_REPOSITORY)/releases/tag/$tag"
+
 
